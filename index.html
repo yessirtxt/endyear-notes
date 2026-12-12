@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>End-Year Notes ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500&family=Dancing+Script:wght@600&family=Fredoka:wght@500&family=Indie+Flower&family=Lobster&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital@1&family=Press+Start+2P&family=Quicksand:wght@500&family=Shadows+Into+Light&family=Special+Elite&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <header class="hero">
+    <p class="eyebrow">✨ 2026 is wrapping up ✨</p>
+    <h1>Leave a note for <span id="ownerName" class="glow">me</span></h1>
+    <p class="sub">Write a memory, a wish, or a little thank-you. Pick a font, toss in some stickers, add a GIF — make it yours.</p>
+    <button class="btn btn-primary btn-lg" id="openComposer">✍️ Write a note</button>
+    <p class="count" id="noteCount"></p>
+  </header>
+
+  <main>
+    <div id="wall" class="wall"></div>
+    <div id="empty" class="empty" hidden>
+      <div class="empty-emoji">💌</div>
+      <p>No notes yet — be the first to write one!</p>
+    </div>
+  </main>
+
+  <footer class="foot">Made with 💛 for the end of 2026</footer>
+
+  <!-- Composer -->
+  <dialog id="composer" class="composer">
+    <form method="dialog" class="composer-inner" id="composerForm">
+      <div class="composer-head">
+        <h2>Your note ✍️</h2>
+        <button type="button" class="icon-btn" id="closeComposer" aria-label="Close">✕</button>
+      </div>
+
+      <div class="composer-body">
+        <section class="preview-col">
+          <div class="preview-wrap" id="previewWrap"></div>
+          <p class="hint">💡 Drag stickers around the card. Click one to resize, rotate or animate it.</p>
+          <div id="stickerTools" class="sticker-tools" hidden>
+            <label>Size <input type="range" id="stSize" min="4" max="40" step="0.5" /></label>
+            <label>Rotate <input type="range" id="stRot" min="-180" max="180" /></label>
+            <label>Motion
+              <select id="stAnim">
+                <option value="none">None</option><option value="bounce">Bounce</option>
+                <option value="spin">Spin</option><option value="pulse">Pulse</option>
+                <option value="wiggle">Wiggle</option><option value="float">Float</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="stDelete">🗑️ Remove</button>
+          </div>
+        </section>
+
+        <section class="controls-col">
+          <nav class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="write">✏️ Write</button>
+            <button type="button" class="tab" data-tab="style">🎨 Style</button>
+            <button type="button" class="tab" data-tab="emoji">😊 Emoji</button>
+            <button type="button" class="tab" data-tab="stickers">⭐ Stickers</button>
+            <button type="button" class="tab" data-tab="gif">🎞️ GIF</button>
+          </nav>
+
+          <div class="panel active" data-panel="write">
+            <label class="field">Your name
+              <input id="fName" maxlength="40" placeholder="e.g. Linh, your favorite coworker" />
+            </label>
+            <label class="field">Your message
+              <textarea id="fMessage" maxlength="1000" rows="7" placeholder="Thank you for an amazing year! Remember when…"></textarea>
+              <span class="char" id="charCount">0 / 1000</span>
+            </label>
+          </div>
+
+          <div class="panel" data-panel="style">
+            <h3>Font</h3>
+            <div class="font-grid" id="fontGrid"></div>
+            <h3>Text size</h3>
+            <input type="range" id="fSize" min="3" max="10" step="0.25" />
+            <h3>Alignment</h3>
+            <div class="seg" id="alignSeg">
+              <button type="button" data-align="left">⬅️ Left</button>
+              <button type="button" data-align="center">↔️ Center</button>
+              <button type="button" data-align="right">➡️ Right</button>
+            </div>
+            <h3>Card</h3>
+            <div class="theme-grid" id="themeGrid"></div>
+            <h3>Ink color</h3>
+            <div class="swatches" id="inkGrid"></div>
+          </div>
+
+          <div class="panel" data-panel="emoji">
+            <p class="hint">Click an emoji to drop it into your message.</p>
+            <div class="emoji-cats" id="emojiCats"></div>
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+
+          <div class="panel" data-panel="stickers">
+            <p class="hint">Click to stick it on your card, then drag it where you like.</p>
+            <h3>Badges</h3>
+            <div class="sticker-grid badges" id="badgeGrid"></div>
+            <h3>Big stickers</h3>
+            <div class="sticker-grid" id="stickerGrid"></div>
+          </div>
+
+          <div class="panel" data-panel="gif">
+            <div id="giphyBox" hidden>
+              <div class="row">
+                <input id="gifQuery" placeholder="Search GIFs… (e.g. happy new year)" />
+                <button type="button" class="btn btn-sm" id="gifSearch">Search</button>
+              </div>
+              <div class="gif-grid" id="gifGrid"></div>
+              <p class="giphy-credit">Powered by GIPHY</p>
+            </div>
+            <h3>Paste a GIF link</h3>
+            <div class="row">
+              <input id="gifUrl" placeholder="https://media.giphy.com/…/giphy.gif" />
+              <button type="button" class="btn btn-sm" id="gifUseUrl">Use</button>
+            </div>
+            <h3>…or upload one</h3>
+            <label class="upload">
+              <input type="file" id="gifFile" accept="image/gif,image/png,image/jpeg,image/webp" />
+              <span>📁 Choose a GIF / image (max 2.5 MB)</span>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="gifRemove" hidden>🗑️ Remove GIF</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="composer-foot">
+        <span class="err" id="formErr"></span>
+        <button type="button" class="btn btn-ghost" id="cancelComposer">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitNote">Send note 💌</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Viewer -->
+  <dialog id="viewer" class="viewer">
+    <button class="icon-btn viewer-close" id="closeViewer" aria-label="Close">✕</button>
+    <div id="viewerCard"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

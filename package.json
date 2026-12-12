@@ -1,0 +1,13 @@
+{
+  "name": "endyear-notes",
+  "version": "1.0.0",
+  "description": "A wall where friends leave you personalized end-of-year notes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
